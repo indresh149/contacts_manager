@@ -10,14 +10,20 @@ const _schemaVersion = 1;
 
 /// Opens (and creates on first run) the app database.
 ///
-/// [factory] and [path] are injectable so tests can use an in-memory FFI DB.
-Future<Database> openAppDatabase({DatabaseFactory? factory, String? path}) async {
+/// [factory], [path] and [singleInstance] are injectable so tests can use
+/// isolated in-memory FFI databases.
+Future<Database> openAppDatabase({
+  DatabaseFactory? factory,
+  String? path,
+  bool singleInstance = true,
+}) async {
   final dbFactory = factory ?? databaseFactory;
   final dbPath = path ?? p.join(await dbFactory.getDatabasesPath(), 'contacts.db');
   return dbFactory.openDatabase(
     dbPath,
     options: OpenDatabaseOptions(
       version: _schemaVersion,
+      singleInstance: singleInstance,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
         final batch = db.batch()
