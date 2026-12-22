@@ -140,7 +140,8 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
           : StateView(icon: Icons.search_off, title: 'No matches', message: 'Nothing matches “${state.query}”.');
     }
 
-    final showStaleNotice = state.phase == ListPhase.error && state.failure != null;
+    // Offline is already explained by the OfflineBanner above the list.
+    final showStaleNotice = state.phase == ListPhase.error && state.failure != null && state.failure is! NetworkFailure;
     final extra = (showStaleNotice ? 1 : 0) + 1; // optional notice + footer
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
