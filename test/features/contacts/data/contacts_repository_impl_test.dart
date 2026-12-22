@@ -39,10 +39,7 @@ void main() {
           .thenAnswer((_) async => RemoteUsersPage(users: [remoteUser(1), remoteUser(2)], total: 208));
 
       final emissions = repo.watchContacts(query: '', limit: 10);
-      final expectation = expectLater(
-        emissions.map((l) => l.length),
-        emitsThrough(2),
-      );
+      final expectation = expectLater(emissions.map((l) => l.length), emitsThrough(2));
 
       final result = await repo.fetchPage(query: '', skip: 0, limit: 2);
 
@@ -55,10 +52,7 @@ void main() {
       await local.mergeRemoteContacts([remoteUser(1).toEntity()]);
       connectivity.online = false;
 
-      await expectLater(
-        repo.fetchPage(query: '', skip: 0, limit: 30),
-        throwsA(isA<NetworkFailure>()),
-      );
+      await expectLater(repo.fetchPage(query: '', skip: 0, limit: 30), throwsA(isA<NetworkFailure>()));
       verifyZeroInteractions(remote);
 
       // Offline search runs against the local database.
@@ -68,13 +62,9 @@ void main() {
 
     test('propagates typed failures and leaves the cache untouched', () async {
       await local.mergeRemoteContacts([remoteUser(1).toEntity()]);
-      when(() => remote.fetchUsers(skip: 30, limit: 30, query: ''))
-          .thenThrow(const TimeoutFailure());
+      when(() => remote.fetchUsers(skip: 30, limit: 30, query: '')).thenThrow(const TimeoutFailure());
 
-      await expectLater(
-        repo.fetchPage(query: '', skip: 30, limit: 30),
-        throwsA(isA<TimeoutFailure>()),
-      );
+      await expectLater(repo.fetchPage(query: '', skip: 30, limit: 30), throwsA(isA<TimeoutFailure>()));
       expect(await local.queryContacts(query: '', limit: 30), hasLength(1));
     });
   });
@@ -116,9 +106,8 @@ void main() {
 
     test('updates a synced server contact and swallows failures', () async {
       await local.mergeRemoteContacts([remoteUser(3).toEntity()]);
-      when(() => remote.fetchUser(3)).thenAnswer(
-        (_) async => const ContactDto(id: 3, firstName: 'Fresh', email: 'f@x.io'),
-      );
+      when(() => remote.fetchUser(3))
+          .thenAnswer((_) async => const ContactDto(id: 3, firstName: 'Fresh', email: 'f@x.io'));
       await repo.refreshContact('r_3');
       expect((await local.getContact('r_3'))!.firstName, 'Fresh');
 

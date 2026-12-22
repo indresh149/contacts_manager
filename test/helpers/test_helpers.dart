@@ -43,20 +43,16 @@ class TestClock {
 /// Fresh, isolated in-memory database per call.
 Future<Database> openTestDatabase() {
   sqfliteFfiInit();
-  return openAppDatabase(
-    factory: databaseFactoryFfi,
-    path: inMemoryDatabasePath,
-    singleInstance: false,
-  );
+  return openAppDatabase(factory: databaseFactoryFfi, path: inMemoryDatabasePath, singleInstance: false);
 }
 
 ContactDto remoteUser(int id, {String first = 'User', String last = 'Remote'}) => ContactDto(
-      id: id,
-      firstName: '$first$id',
-      lastName: last,
-      email: 'user$id@example.com',
-      phone: '+1 555 000 ${id.toString().padLeft(4, '0')}',
-    );
+  id: id,
+  firstName: '$first$id',
+  lastName: last,
+  email: 'user$id@example.com',
+  phone: '+1 555 000 ${id.toString().padLeft(4, '0')}',
+);
 
 void registerFallbacks() {
   registerFallbackValue(const ContactDto());

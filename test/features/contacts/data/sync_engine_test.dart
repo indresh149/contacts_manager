@@ -30,13 +30,7 @@ void main() {
     remote = MockRemote();
     local = SqfliteContactsLocalDataSource(db, clock: clock.call);
     // Not started: tests drive flush() explicitly for determinism.
-    engine = SyncEngine(
-      local: local,
-      remote: remote,
-      connectivity: connectivity,
-      clock: clock.call,
-      backoff: policy,
-    );
+    engine = SyncEngine(local: local, remote: remote, connectivity: connectivity, clock: clock.call, backoff: policy);
   });
 
   tearDown(() async {

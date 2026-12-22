@@ -47,7 +47,15 @@ void main() {
   });
 
   test('toJson sends only editable fields', () {
-    const dto = ContactDto(firstName: 'A', lastName: 'B', email: 'a@b.co', phone: '123', company: 'C', jobTitle: 'T', city: 'X');
+    const dto = ContactDto(
+      firstName: 'A',
+      lastName: 'B',
+      email: 'a@b.co',
+      phone: '123',
+      company: 'C',
+      jobTitle: 'T',
+      city: 'X',
+    );
     expect(dto.toJson(), {
       'firstName': 'A',
       'lastName': 'B',

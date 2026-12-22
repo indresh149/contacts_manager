@@ -11,7 +11,13 @@ void main() {
   late TestClock clock;
   late SqfliteContactsLocalDataSource local;
 
-  const draft = Contact(id: 'local-1', firstName: 'Ada', lastName: 'Lovelace', email: 'ada@x.io', phone: '+44 1234 5678');
+  const draft = Contact(
+    id: 'local-1',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+    email: 'ada@x.io',
+    phone: '+44 1234 5678',
+  );
 
   setUp(() async {
     db = await openTestDatabase();
