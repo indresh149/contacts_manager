@@ -40,19 +40,19 @@ class ContactDto extends Equatable {
   }
 
   factory ContactDto.fromEntity(Contact c) => ContactDto(
-        id: c.remoteId,
-        firstName: c.firstName,
-        lastName: c.lastName,
-        email: c.email,
-        phone: c.phone,
-        image: c.imageUrl,
-        company: c.company,
-        jobTitle: c.jobTitle,
-        city: c.city,
-        address: c.address,
-        country: c.country,
-        birthDate: c.birthDate,
-      );
+    id: c.remoteId,
+    firstName: c.firstName,
+    lastName: c.lastName,
+    email: c.email,
+    phone: c.phone,
+    image: c.imageUrl,
+    company: c.company,
+    jobTitle: c.jobTitle,
+    city: c.city,
+    address: c.address,
+    country: c.country,
+    birthDate: c.birthDate,
+  );
 
   final int? id;
   final String firstName;
@@ -69,13 +69,13 @@ class ContactDto extends Equatable {
 
   /// Body for POST/PUT. Only the fields the app lets users edit.
   Map<String, dynamic> toJson() => {
-        'firstName': firstName,
-        'lastName': lastName,
-        'email': email,
-        'phone': phone,
-        'company': {'name': company, 'title': jobTitle},
-        'address': {'city': city},
-      };
+    'firstName': firstName,
+    'lastName': lastName,
+    'email': email,
+    'phone': phone,
+    'company': {'name': company, 'title': jobTitle},
+    'address': {'city': city},
+  };
 
   /// Server rows get a deterministic local id so re-fetching a page upserts
   /// instead of duplicating.
@@ -101,21 +101,31 @@ class ContactDto extends Equatable {
     );
   }
 
-  static Map<String, dynamic> _map(Object? v) =>
-      v is Map<String, dynamic> ? v : const <String, dynamic>{};
+  static Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const <String, dynamic>{};
   static String _str(Object? v) => v is String ? v.trim() : '';
-  static String? _nullableStr(Object? v) =>
-      v is String && v.trim().isNotEmpty ? v.trim() : null;
+  static String? _nullableStr(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
   static int? _int(Object? v) => switch (v) {
-        final int i => i,
-        final num n => n.toInt(),
-        final String s => int.tryParse(s),
-        _ => null,
-      };
+    final int i => i,
+    final num n => n.toInt(),
+    final String s => int.tryParse(s),
+    _ => null,
+  };
 
   @override
-  List<Object?> get props =>
-      [id, firstName, lastName, email, phone, image, company, jobTitle, city, address, country, birthDate];
+  List<Object?> get props => [
+    id,
+    firstName,
+    lastName,
+    email,
+    phone,
+    image,
+    company,
+    jobTitle,
+    city,
+    address,
+    country,
+    birthDate,
+  ];
 }
 
 /// One page of the `/users` or `/users/search` response.

@@ -99,12 +99,14 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
       body: Column(
         children: [
           const OfflineBanner(),
-          if (state.phase == ListPhase.loading && state.items.isNotEmpty)
-            const LinearProgressIndicator(minHeight: 2),
+          if (state.phase == ListPhase.loading && state.items.isNotEmpty) const LinearProgressIndicator(minHeight: 2),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _controller.refresh,
-              child: _body(state),
+              // Comfortable reading width on tablets / landscape.
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: _body(state)),
+              ),
             ),
           ),
         ],
@@ -135,11 +137,7 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
               title: 'No contacts yet',
               message: 'Tap “New” to add your first contact.',
             )
-          : StateView(
-              icon: Icons.search_off,
-              title: 'No matches',
-              message: 'Nothing matches “${state.query}”.',
-            );
+          : StateView(icon: Icons.search_off, title: 'No matches', message: 'Nothing matches “${state.query}”.');
     }
 
     final showStaleNotice = state.phase == ListPhase.error && state.failure != null;
@@ -170,10 +168,7 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
               await _delete(contact);
               return false;
             },
-            child: ContactTile(
-              contact: contact,
-              onTap: () => context.push(Routes.contact(contact.id)),
-            ),
+            child: ContactTile(contact: contact, onTap: () => context.push(Routes.contact(contact.id))),
           );
         },
       ),
@@ -230,6 +225,9 @@ class _Footer extends StatelessWidget {
         style: TextStyle(color: Theme.of(context).colorScheme.outline),
       );
     }
-    return Padding(padding: const EdgeInsets.all(16), child: Center(child: child));
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(child: child),
+    );
   }
 }

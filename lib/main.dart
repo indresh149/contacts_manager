@@ -12,10 +12,7 @@ Future<void> main() async {
   final (db, prefs) = await (openAppDatabase(), SharedPreferences.getInstance()).wait;
   runApp(
     ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [databaseProvider.overrideWithValue(db), sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const ContactsApp(),
     ),
   );

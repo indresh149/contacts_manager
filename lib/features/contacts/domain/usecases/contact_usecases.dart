@@ -44,11 +44,7 @@ class SaveContact {
   const SaveContact(this._repo);
   final ContactsRepository _repo;
 
-  Future<Contact> call({
-    required String id,
-    required ContactDraft draft,
-    required bool isNew,
-  }) {
+  Future<Contact> call({required String id, required ContactDraft draft, required bool isNew}) {
     final clean = draft.trimmed();
     if (!ContactValidator.isValid(clean.firstName, clean.lastName, clean.email, clean.phone)) {
       throw const InvalidContactException();

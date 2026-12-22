@@ -45,9 +45,7 @@ class Contact extends Equatable {
   String get fullName => '$firstName $lastName'.trim();
 
   String get initials {
-    final parts = [firstName, lastName]
-        .map((p) => p.trim())
-        .where((p) => p.isNotEmpty);
+    final parts = [firstName, lastName].map((p) => p.trim()).where((p) => p.isNotEmpty);
     final letters = parts.map((p) => String.fromCharCode(p.runes.first));
     final result = letters.join().toUpperCase();
     return result.isEmpty ? '?' : result;
@@ -91,20 +89,20 @@ class Contact extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        remoteId,
-        firstName,
-        lastName,
-        email,
-        phone,
-        imageUrl,
-        company,
-        jobTitle,
-        city,
-        address,
-        country,
-        birthDate,
-        syncStatus,
-        syncError,
-      ];
+    id,
+    remoteId,
+    firstName,
+    lastName,
+    email,
+    phone,
+    imageUrl,
+    company,
+    jobTitle,
+    city,
+    address,
+    country,
+    birthDate,
+    syncStatus,
+    syncError,
+  ];
 }

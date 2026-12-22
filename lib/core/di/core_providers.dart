@@ -8,9 +8,7 @@ import '../network/dio_client.dart';
 import '../utils/clock.dart';
 
 /// Opened in `main` before `runApp` and injected via an override.
-final databaseProvider = Provider<Database>(
-  (ref) => throw UnimplementedError('databaseProvider must be overridden'),
-);
+final databaseProvider = Provider<Database>((ref) => throw UnimplementedError('databaseProvider must be overridden'));
 
 final clockProvider = Provider<Clock>((ref) => DateTime.now);
 
@@ -20,9 +18,7 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-final connectivityServiceProvider = Provider<ConnectivityService>(
-  (ref) => ConnectivityPlusService(Connectivity()),
-);
+final connectivityServiceProvider = Provider<ConnectivityService>((ref) => ConnectivityPlusService(Connectivity()));
 
 final isOnlineProvider = StreamProvider<bool>((ref) async* {
   final connectivity = ref.watch(connectivityServiceProvider);

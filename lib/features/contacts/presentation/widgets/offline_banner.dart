@@ -21,9 +21,7 @@ class OfflineBanner extends ConsumerWidget {
                   children: [
                     Icon(Icons.cloud_off, size: 18, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text("You're offline. Changes are saved and will sync later."),
-                    ),
+                    const Expanded(child: Text("You're offline. Changes are saved and will sync later.")),
                   ],
                 ),
               ),

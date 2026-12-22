@@ -13,11 +13,7 @@ import '../models/contact_dto.dart';
 import '../models/outbox_entry.dart';
 
 class ContactsRepositoryImpl implements ContactsRepository {
-  ContactsRepositoryImpl({
-    required this._local,
-    required this._remote,
-    required this._connectivity,
-  });
+  ContactsRepositoryImpl({required this._local, required this._remote, required this._connectivity});
 
   final ContactsLocalDataSource _local;
   final ContactsRemoteDataSource _remote;

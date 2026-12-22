@@ -20,10 +20,8 @@ class ContactFormState extends Equatable {
 }
 
 /// Keyed by the contact id being edited, or `null` for a new contact.
-final contactFormControllerProvider =
-    NotifierProvider.autoDispose.family<ContactFormController, ContactFormState, String?>(
-  ContactFormController.new,
-);
+final contactFormControllerProvider = NotifierProvider.autoDispose
+    .family<ContactFormController, ContactFormState, String?>(ContactFormController.new);
 
 class ContactFormController extends Notifier<ContactFormState> {
   ContactFormController(this.editingId);

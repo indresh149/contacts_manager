@@ -9,10 +9,7 @@ import 'domain/repositories/contacts_repository.dart';
 import 'domain/usecases/contact_usecases.dart';
 
 final contactsLocalDataSourceProvider = Provider<ContactsLocalDataSource>((ref) {
-  final local = SqfliteContactsLocalDataSource(
-    ref.watch(databaseProvider),
-    clock: ref.watch(clockProvider),
-  );
+  final local = SqfliteContactsLocalDataSource(ref.watch(databaseProvider), clock: ref.watch(clockProvider));
   ref.onDispose(local.close);
   return local;
 });

@@ -30,12 +30,7 @@ class DioContactsRemoteDataSource implements ContactsRemoteDataSource {
     return _guard(() async {
       final res = await _dio.get<Map<String, dynamic>>(
         query.isEmpty ? '/users' : '/users/search',
-        queryParameters: {
-          if (query.isNotEmpty) 'q': query,
-          'limit': limit,
-          'skip': skip,
-          'select': _fields,
-        },
+        queryParameters: {if (query.isNotEmpty) 'q': query, 'limit': limit, 'skip': skip, 'select': _fields},
       );
       return RemoteUsersPage.fromJson(_body(res));
     });
@@ -43,27 +38,27 @@ class DioContactsRemoteDataSource implements ContactsRemoteDataSource {
 
   @override
   Future<ContactDto> fetchUser(int id) => _guard(() async {
-        final res = await _dio.get<Map<String, dynamic>>('/users/$id');
-        return ContactDto.fromJson(_body(res));
-      });
+    final res = await _dio.get<Map<String, dynamic>>('/users/$id');
+    return ContactDto.fromJson(_body(res));
+  });
 
   @override
   Future<int> createUser(ContactDto user) => _guard(() async {
-        final res = await _dio.post<Map<String, dynamic>>('/users/add', data: user.toJson());
-        final id = ContactDto.fromJson(_body(res)).id;
-        if (id == null) throw const UnknownFailure('Server did not return an id');
-        return id;
-      });
+    final res = await _dio.post<Map<String, dynamic>>('/users/add', data: user.toJson());
+    final id = ContactDto.fromJson(_body(res)).id;
+    if (id == null) throw const UnknownFailure('Server did not return an id');
+    return id;
+  });
 
   @override
   Future<void> updateUser(int id, ContactDto user) => _guard(() async {
-        await _dio.put<Map<String, dynamic>>('/users/$id', data: user.toJson());
-      });
+    await _dio.put<Map<String, dynamic>>('/users/$id', data: user.toJson());
+  });
 
   @override
   Future<void> deleteUser(int id) => _guard(() async {
-        await _dio.delete<Map<String, dynamic>>('/users/$id');
-      });
+    await _dio.delete<Map<String, dynamic>>('/users/$id');
+  });
 
   Map<String, dynamic> _body(Response<Map<String, dynamic>> res) {
     final data = res.data;

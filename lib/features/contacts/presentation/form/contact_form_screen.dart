@@ -20,7 +20,10 @@ class ContactFormScreen extends ConsumerWidget {
     final id = contactId;
     final title = Text(id == null ? 'New contact' : 'Edit contact');
     if (id == null) {
-      return Scaffold(appBar: AppBar(title: title), body: const _ContactForm(initial: null, contactId: null));
+      return Scaffold(
+        appBar: AppBar(title: title),
+        body: const _ContactForm(initial: null, contactId: null),
+      );
     }
     // Read once: later sync-status updates must not reset what the user typed.
     final async = ref.watch(contactByIdProvider(id).select((v) => v.whenData((c) => c != null)));
@@ -29,10 +32,10 @@ class ContactFormScreen extends ConsumerWidget {
       body: switch (async) {
         AsyncValue(hasValue: false) => const Center(child: CircularProgressIndicator()),
         AsyncValue(value: false) => const StateView(
-            icon: Icons.person_off_outlined,
-            title: 'Contact not found',
-            message: 'It may have been deleted.',
-          ),
+          icon: Icons.person_off_outlined,
+          title: 'Contact not found',
+          message: 'It may have been deleted.',
+        ),
         _ => _ContactForm(initial: ref.read(contactByIdProvider(id)).value, contactId: id),
       },
     );
@@ -70,7 +73,9 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    final saved = await ref.read(contactFormControllerProvider(widget.contactId).notifier).submit(
+    final saved = await ref
+        .read(contactFormControllerProvider(widget.contactId).notifier)
+        .submit(
           ContactDraft(
             firstName: _firstName.text,
             lastName: _lastName.text,
@@ -82,9 +87,8 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
           ),
         );
     if (saved == null || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(widget.contactId == null ? 'Contact created' : 'Changes saved')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(widget.contactId == null ? 'Contact created' : 'Changes saved')));
     context.pop();
   }
 
@@ -95,33 +99,55 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
       child: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _field(_firstName, 'First name *', ContactValidator.firstName,
-                icon: Icons.person_outline, capitalization: TextCapitalization.words),
-            _field(_lastName, 'Last name', ContactValidator.lastName, capitalization: TextCapitalization.words),
-            _field(_email, 'Email *', ContactValidator.email,
-                icon: Icons.email_outlined, keyboard: TextInputType.emailAddress),
-            _field(_phone, 'Phone *', ContactValidator.phone,
-                icon: Icons.phone_outlined, keyboard: TextInputType.phone),
-            _field(_company, 'Company', null, icon: Icons.business_outlined),
-            _field(_jobTitle, 'Job title', null),
-            _field(_city, 'City', null, icon: Icons.place_outlined, last: true),
-            if (state.error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(state.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        // A handful of fields: build them all so nothing is lazily dropped.
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: MediaQuery.sizeOf(context).width > 640 ? (MediaQuery.sizeOf(context).width - 608) / 2 : 16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _field(
+                _firstName,
+                'First name *',
+                ContactValidator.firstName,
+                icon: Icons.person_outline,
+                capitalization: TextCapitalization.words,
               ),
-            FilledButton.icon(
-              key: const Key('save-contact'),
-              onPressed: state.isSubmitting ? null : _save,
-              icon: state.isSubmitting
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.check),
-              label: const Text('Save'),
-            ),
-          ],
+              _field(_lastName, 'Last name', ContactValidator.lastName, capitalization: TextCapitalization.words),
+              _field(
+                _email,
+                'Email *',
+                ContactValidator.email,
+                icon: Icons.email_outlined,
+                keyboard: TextInputType.emailAddress,
+              ),
+              _field(
+                _phone,
+                'Phone *',
+                ContactValidator.phone,
+                icon: Icons.phone_outlined,
+                keyboard: TextInputType.phone,
+              ),
+              _field(_company, 'Company', null, icon: Icons.business_outlined),
+              _field(_jobTitle, 'Job title', null),
+              _field(_city, 'City', null, icon: Icons.place_outlined, last: true),
+              if (state.error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(state.error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ),
+              FilledButton.icon(
+                key: const Key('save-contact'),
+                onPressed: state.isSubmitting ? null : _save,
+                icon: state.isSubmitting
+                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.check),
+                label: const Text('Save'),
+              ),
+            ],
+          ),
         ),
       ),
     );

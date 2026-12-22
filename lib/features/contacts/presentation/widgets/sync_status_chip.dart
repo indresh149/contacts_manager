@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../contacts_providers.dart';
 import '../../domain/entities/sync_summary.dart';
 
-final syncSummaryProvider = StreamProvider.autoDispose<SyncSummary>(
-  (ref) => ref.watch(watchSyncSummaryProvider)(),
-);
+final syncSummaryProvider = StreamProvider.autoDispose<SyncSummary>((ref) => ref.watch(watchSyncSummaryProvider)());
 
 /// App-bar indicator: pending count, or failed count with a retry action.
 class SyncStatusChip extends ConsumerWidget {
@@ -26,9 +24,7 @@ class SyncStatusChip extends ConsumerWidget {
           onPressed: () async {
             await ref.read(retryFailedSyncProvider)();
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Retrying failed changes…')),
-              );
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Retrying failed changes…')));
             }
           },
         ),

@@ -63,10 +63,10 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
       body: switch (async) {
         AsyncValue(isLoading: true, hasValue: false) => const Center(child: CircularProgressIndicator()),
         _ when contact == null => const StateView(
-            icon: Icons.person_off_outlined,
-            title: 'Contact not found',
-            message: 'It may have been deleted.',
-          ),
+          icon: Icons.person_off_outlined,
+          title: 'Contact not found',
+          message: 'It may have been deleted.',
+        ),
         _ => _DetailBody(contact: contact),
       },
     );
@@ -85,10 +85,16 @@ class _DetailBody extends ConsumerWidget {
     final work = [contact.jobTitle, contact.company].where((s) => s.isNotEmpty).join(' · ');
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(
+          vertical: 24,
+          horizontal: MediaQuery.sizeOf(context).width > 760 ? (MediaQuery.sizeOf(context).width - 712) / 2 : 24,
+        ),
         children: [
           Center(
-            child: Hero(tag: 'avatar-${contact.id}', child: ContactAvatar(contact: contact, radius: 48)),
+            child: Hero(
+              tag: 'avatar-${contact.id}',
+              child: ContactAvatar(contact: contact, radius: 48),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
@@ -124,10 +130,10 @@ class _SyncCard extends ConsumerWidget {
     final (icon, color, title) = switch (contact.syncStatus) {
       SyncStatus.synced => (Icons.cloud_done_outlined, scheme.primary, 'Synced'),
       SyncStatus.pending => (
-          Icons.cloud_upload_outlined,
-          scheme.tertiary,
-          contact.syncError == null ? 'Waiting to sync' : 'Retrying sync',
-        ),
+        Icons.cloud_upload_outlined,
+        scheme.tertiary,
+        contact.syncError == null ? 'Waiting to sync' : 'Retrying sync',
+      ),
       SyncStatus.failed => (Icons.error_outline, scheme.error, 'Sync failed'),
     };
     return Card(

@@ -21,7 +21,10 @@ class ContactTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            Hero(tag: 'avatar-${contact.id}', child: ContactAvatar(contact: contact)),
+            Hero(
+              tag: 'avatar-${contact.id}',
+              child: ContactAvatar(contact: contact),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

@@ -21,16 +21,15 @@ class ContactDraft extends Equatable {
   final String city;
 
   ContactDraft trimmed() => ContactDraft(
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        company: company.trim(),
-        jobTitle: jobTitle.trim(),
-        city: city.trim(),
-      );
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    email: email.trim(),
+    phone: phone.trim(),
+    company: company.trim(),
+    jobTitle: jobTitle.trim(),
+    city: city.trim(),
+  );
 
   @override
-  List<Object?> get props =>
-      [firstName, lastName, email, phone, company, jobTitle, city];
+  List<Object?> get props => [firstName, lastName, email, phone, company, jobTitle, city];
 }

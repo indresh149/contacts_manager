@@ -3,14 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Full-area message for empty / error / offline states. Scrollable so it
 /// works with pull-to-refresh and large text scales.
 class StateView extends StatelessWidget {
-  const StateView({
-    required this.icon,
-    required this.title,
-    this.message,
-    this.actionLabel,
-    this.onAction,
-    super.key,
-  });
+  const StateView({required this.icon, required this.title, this.message, this.actionLabel, this.onAction, super.key});
 
   final IconData icon;
   final String title;

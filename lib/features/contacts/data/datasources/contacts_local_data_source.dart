@@ -137,23 +137,18 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
         );
         // Local changes (edits, deletes, unsynced work) win over a server
         // snapshot. See README "Conflict handling".
-        if (existing.isNotEmpty &&
-            (existing.first['locally_modified'] == 1 || existing.first['is_deleted'] == 1)) {
+        if (existing.isNotEmpty && (existing.first['locally_modified'] == 1 || existing.first['is_deleted'] == 1)) {
           continue;
         }
-        await txn.insert(
-          Tables.contacts,
-          {
-            ..._contactColumns(c),
-            'sort_key': c.remoteId ?? 0,
-            'sync_status': SyncStatus.synced.name,
-            'sync_error': null,
-            'is_deleted': 0,
-            'locally_modified': 0,
-            'updated_at': _nowMs,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        await txn.insert(Tables.contacts, {
+          ..._contactColumns(c),
+          'sort_key': c.remoteId ?? 0,
+          'sync_status': SyncStatus.synced.name,
+          'sync_error': null,
+          'is_deleted': 0,
+          'locally_modified': 0,
+          'updated_at': _nowMs,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
     });
     _notify();
@@ -219,12 +214,7 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
         Tables.outbox,
         columns: ['id'],
         where: 'contact_id = ? AND state != ? AND operation IN (?, ?)',
-        whereArgs: [
-          contact.id,
-          OutboxState.inFlight.name,
-          OutboxOperation.create.name,
-          OutboxOperation.update.name,
-        ],
+        whereArgs: [contact.id, OutboxState.inFlight.name, OutboxOperation.create.name, OutboxOperation.update.name],
         limit: 1,
       );
       if (waiting.isEmpty) await _enqueue(txn, contact.id, OutboxOperation.update);
@@ -246,10 +236,13 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
       );
       if (rows.isEmpty || rows.first['is_deleted'] == 1) return;
 
-      final inFlight = Sqflite.firstIntValue(await txn.rawQuery(
-            'SELECT COUNT(*) FROM ${Tables.outbox} WHERE contact_id = ? AND state = ?',
-            [id, OutboxState.inFlight.name],
-          )) ??
+      final inFlight =
+          Sqflite.firstIntValue(
+            await txn.rawQuery('SELECT COUNT(*) FROM ${Tables.outbox} WHERE contact_id = ? AND state = ?', [
+              id,
+              OutboxState.inFlight.name,
+            ]),
+          ) ??
           0;
 
       // Anything not yet sent is superseded by the delete.
@@ -296,14 +289,10 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
       [OutboxState.failed.name, OutboxState.failed.name],
     );
     final row = rows.first;
-    return SyncSummary(
-      pending: (row['pending'] as int?) ?? 0,
-      failed: (row['failed'] as int?) ?? 0,
-    );
+    return SyncSummary(pending: (row['pending'] as int?) ?? 0, failed: (row['failed'] as int?) ?? 0);
   }
 
-  static const _isHeadOfLine =
-      'o.id = (SELECT MIN(i.id) FROM ${Tables.outbox} i WHERE i.contact_id = o.contact_id)';
+  static const _isHeadOfLine = 'o.id = (SELECT MIN(i.id) FROM ${Tables.outbox} i WHERE i.contact_id = o.contact_id)';
 
   @override
   Future<List<OutboxEntry>> dueOperations(DateTime now) async {
@@ -318,21 +307,17 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
 
   @override
   Future<DateTime?> nextAttemptAt() async {
-    final value = Sqflite.firstIntValue(await _db.rawQuery(
-      'SELECT MIN(o.next_attempt_at) FROM ${Tables.outbox} o WHERE o.state = ? AND $_isHeadOfLine',
-      [OutboxState.pending.name],
-    ));
+    final value = Sqflite.firstIntValue(
+      await _db.rawQuery('SELECT MIN(o.next_attempt_at) FROM ${Tables.outbox} o WHERE o.state = ? AND $_isHeadOfLine', [
+        OutboxState.pending.name,
+      ]),
+    );
     return value == null ? null : DateTime.fromMillisecondsSinceEpoch(value);
   }
 
   @override
   Future<void> markInFlight(OutboxEntry op) async {
-    await _db.update(
-      Tables.outbox,
-      {'state': OutboxState.inFlight.name},
-      where: 'id = ?',
-      whereArgs: [op.id],
-    );
+    await _db.update(Tables.outbox, {'state': OutboxState.inFlight.name}, where: 'id = ?', whereArgs: [op.id]);
   }
 
   @override
@@ -340,17 +325,12 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
     await _db.transaction((txn) async {
       await txn.delete(Tables.outbox, where: 'id = ?', whereArgs: [op.id]);
       if (remoteId != null) {
-        await txn.update(
-          Tables.contacts,
-          {'remote_id': remoteId},
-          where: 'id = ?',
-          whereArgs: [op.contactId],
-        );
+        await txn.update(Tables.contacts, {'remote_id': remoteId}, where: 'id = ?', whereArgs: [op.contactId]);
       }
-      final remaining = Sqflite.firstIntValue(await txn.rawQuery(
-            'SELECT COUNT(*) FROM ${Tables.outbox} WHERE contact_id = ?',
-            [op.contactId],
-          )) ??
+      final remaining =
+          Sqflite.firstIntValue(
+            await txn.rawQuery('SELECT COUNT(*) FROM ${Tables.outbox} WHERE contact_id = ?', [op.contactId]),
+          ) ??
           0;
       if (remaining == 0) {
         await txn.update(
@@ -474,46 +454,46 @@ class SqfliteContactsLocalDataSource implements ContactsLocalDataSource {
       input.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
   static Map<String, Object?> _contactColumns(Contact c) => {
-        'id': c.id,
-        'remote_id': c.remoteId,
-        'first_name': c.firstName,
-        'last_name': c.lastName,
-        'email': c.email,
-        'phone': c.phone,
-        'image_url': c.imageUrl,
-        'company': c.company,
-        'job_title': c.jobTitle,
-        'city': c.city,
-        'address': c.address,
-        'country': c.country,
-        'birth_date': c.birthDate,
-      };
+    'id': c.id,
+    'remote_id': c.remoteId,
+    'first_name': c.firstName,
+    'last_name': c.lastName,
+    'email': c.email,
+    'phone': c.phone,
+    'image_url': c.imageUrl,
+    'company': c.company,
+    'job_title': c.jobTitle,
+    'city': c.city,
+    'address': c.address,
+    'country': c.country,
+    'birth_date': c.birthDate,
+  };
 
   static Contact _toContact(Map<String, Object?> r) => Contact(
-        id: r['id']! as String,
-        remoteId: r['remote_id'] as int?,
-        firstName: r['first_name']! as String,
-        lastName: r['last_name']! as String,
-        email: r['email']! as String,
-        phone: r['phone']! as String,
-        imageUrl: r['image_url'] as String?,
-        company: r['company']! as String,
-        jobTitle: r['job_title']! as String,
-        city: r['city']! as String,
-        address: r['address']! as String,
-        country: r['country']! as String,
-        birthDate: r['birth_date']! as String,
-        syncStatus: SyncStatus.values.byName(r['sync_status']! as String),
-        syncError: r['sync_error'] as String?,
-      );
+    id: r['id']! as String,
+    remoteId: r['remote_id'] as int?,
+    firstName: r['first_name']! as String,
+    lastName: r['last_name']! as String,
+    email: r['email']! as String,
+    phone: r['phone']! as String,
+    imageUrl: r['image_url'] as String?,
+    company: r['company']! as String,
+    jobTitle: r['job_title']! as String,
+    city: r['city']! as String,
+    address: r['address']! as String,
+    country: r['country']! as String,
+    birthDate: r['birth_date']! as String,
+    syncStatus: SyncStatus.values.byName(r['sync_status']! as String),
+    syncError: r['sync_error'] as String?,
+  );
 
   static OutboxEntry _toEntry(Map<String, Object?> r) => OutboxEntry(
-        id: r['id']! as int,
-        contactId: r['contact_id']! as String,
-        operation: OutboxOperation.values.byName(r['operation']! as String),
-        state: OutboxState.values.byName(r['state']! as String),
-        attempts: r['attempts']! as int,
-        nextAttemptAt: DateTime.fromMillisecondsSinceEpoch(r['next_attempt_at']! as int),
-        lastError: r['last_error'] as String?,
-      );
+    id: r['id']! as int,
+    contactId: r['contact_id']! as String,
+    operation: OutboxOperation.values.byName(r['operation']! as String),
+    state: OutboxState.values.byName(r['state']! as String),
+    attempts: r['attempts']! as int,
+    nextAttemptAt: DateTime.fromMillisecondsSinceEpoch(r['next_attempt_at']! as int),
+    lastError: r['last_error'] as String?,
+  );
 }

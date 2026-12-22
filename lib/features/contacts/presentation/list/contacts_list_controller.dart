@@ -63,12 +63,10 @@ class ContactsListState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [items, query, phase, failure, hasLocalData, isLoadingMore, loadMoreFailure, hasMore];
+  List<Object?> get props => [items, query, phase, failure, hasLocalData, isLoadingMore, loadMoreFailure, hasMore];
 }
 
-final contactsListControllerProvider =
-    NotifierProvider.autoDispose<ContactsListController, ContactsListState>(
+final contactsListControllerProvider = NotifierProvider.autoDispose<ContactsListController, ContactsListState>(
   ContactsListController.new,
 );
 
@@ -132,11 +130,7 @@ class ContactsListController extends Notifier<ContactsListState> {
     AppFailure? failure;
     if (_remoteHasMore) {
       try {
-        final page = await ref.read(fetchContactsPageProvider)(
-          query: query,
-          skip: _remoteSkip,
-          limit: kPageSize,
-        );
+        final page = await ref.read(fetchContactsPageProvider)(query: query, skip: _remoteSkip, limit: kPageSize);
         if (!_isCurrent(generation)) return;
         _remoteSkip += page.fetched;
         _remoteTotal = page.total;

@@ -14,13 +14,13 @@ class SyncBadge extends StatelessWidget {
     return switch (status) {
       SyncStatus.synced => const SizedBox.shrink(),
       SyncStatus.pending => Tooltip(
-          message: 'Waiting to sync',
-          child: Icon(Icons.cloud_upload_outlined, size: 20, color: scheme.tertiary, semanticLabel: 'Pending sync'),
-        ),
+        message: 'Waiting to sync',
+        child: Icon(Icons.cloud_upload_outlined, size: 20, color: scheme.tertiary, semanticLabel: 'Pending sync'),
+      ),
       SyncStatus.failed => Tooltip(
-          message: 'Sync failed',
-          child: Icon(Icons.error_outline, size: 20, color: scheme.error, semanticLabel: 'Sync failed'),
-        ),
+        message: 'Sync failed',
+        child: Icon(Icons.error_outline, size: 20, color: scheme.error, semanticLabel: 'Sync failed'),
+      ),
     };
   }
 }
